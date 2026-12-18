@@ -162,7 +162,7 @@ constructor() { this.state = {}; }
 get st() { return this.state; }
 lang(t) {
 if (/[؀-ۿ]/.test(t)) return "ur";
-if (/\b(mujhe|mujhay|hamein|humein|humain|hamara|hamari|hamare|mera|meri|mere|chahiye|chahiyen|chahte|chahta|chahti|kya|kia|kaise|kesay|kitna|kitne|kitni|aap|ap|hai|hain|hy|nahi|nai|karna|karwana|krna|bata|batao|bataen|bataein|sakte|sakti|wala|wali|bhai|ji|jee|shukriya|acha|theek|naam|shehar|bachon|bachay|parhane|ustad|dakhla|daakhla|admission\s+barhane)\b/i.test(t)) return "ru";
+if (/\b(mujhe|mujhay|hamein|humein|humain|hamara|hamari|hamare|mera|meri|mere|chahiye|chahiyen|chahte|chahta|chahti|kya|kia|kaise|kese|kesay|kitna|kitne|kitni|aap|ap|apka|aapka|hai|hain|hy|ho|nahi|nai|nahin|ni|nhi|karna|karo|kro|karte|krte|karwana|krna|bata|batao|bataen|bataein|batayen|sakte|sakti|wala|wali|bhai|ji|jee|shukriya|acha|accha|theek|thik|naam|shehar|bachon|bachay|parhane|ustad|dakhla|daakhla|pehle|pehlay|baat|detay|dete|dety|kaam|kon|kaun|kahan|kab|kyun|kyon|salam|assalam|aoa)\b/i.test(t)) return "ru";
 return "en";
 }
 extract(t) {
@@ -178,51 +178,162 @@ const sol = this.solutionOf(t); if (sol) o.solution = sol;
 return o;
 }
 solutionOf(t) {
-const b = /admission|marketing|social|campaign|ads|advert|brand|video|dvc|photo|event|instagram|facebook|tiktok|leads|enrol|dakhl|daakhl|marketing|promotion|parents|داخل|مارکیٹنگ|اشتہار|سوشل|ویڈیو|برانڈ/i.test(t);
-const c = /website|web site|site|lms|portal|moodle|learndash|online class|app|system|ویب|سائٹ|پورٹل|ایل ایم ایس|آن لائن/i.test(t);
+const b = /admission|marketing|social|campaign|\bads\b|advert|brand|video|dvc|photo|event|instagram|facebook|tiktok|leads|enrol|dakhl|daakhl|promotion|داخل|مارکیٹنگ|اشتہار|سوشل|ویڈیو|برانڈ/i.test(t);
+const c = /website|web site|\bsite\b|\blms\b|portal|moodle|learndash|online class|\bapp\b|system|ویب|سائٹ|پورٹل|ایل ایم ایس/i.test(t);
 const tl = /teacher|faculty|tutor|ustad|ustaad|ustani|parhane|staff|virtual|استاد|ٹیچر|اساتذہ|پڑھانے/i.test(t);
 const n = [b, c, tl].filter(Boolean).length;
-if (n > 1 || /\b(all|sab|sub|everything|teeno|tino)\b|سب/i.test(t)) return "More than one";
+if (n > 1 || /\b(all of|sab kuch|sub kuch|everything|teeno|tino)\b|سب کچھ/i.test(t)) return "More than one";
 return b ? "Brand and admissions" : c ? "Digital campus" : tl ? "Teaching talent" : "";
 }
+intents(t) {
+const has = (re) => re.test(t), i = {};
+i.greet = has(/^\s*((hi|hello|hey|salam|salaam|assalam|aoa|asalam)\b|السلام|سلام|ہیلو)/i);
+i.services = has(/service|what do you (do|offer)|what you do|offer|kya karte|kia karte|kya kaam|kia kaam|kya dete|kia dete|kya detay|kia detay|kia dety|kya provide|خدمات|سروس|کیا کرتے|کیا دیتے/i);
+i.about = has(/who are you\b|about (you|erc)|what is erc|who is erc|company|tum kaun|aap kaun|ap kon|aap kon|kon ho|kaun ho|erc kya|کون ہیں|کون ہو/i);
+i.price = has(/price|cost|fee|budget|charge|rate|package|quote|kitna|kitne|kitni|qeemat|qimat|paise|paisay|kharcha|کتن|قیمت|فیس|بجٹ|خرچ/i);
+i.proof = has(/client|portfolio|experience|example|work done|result|kis ke saath|kin ke|track record|case stud|reference|کلائنٹ|تجربہ/i);
+i.process = has(/how (does it|do you|it) work|process|steps|kaise kaam|kese kaam|kaise hota|kya hoga|طریقہ|کیسے/i);
+i.where = has(/where|office|location|address|kahan|kahaan|کہاں|دفتر/i);
+i.hours = has(/timing|hours|open|kab tak|kis waqt|وقت/i);
+i.human = has(/call me|talk to (a|someone|human|person)|real person|human|consultant se|banda|insaan|kisi se baat|بات کر/i);
+i.thanks = has(/thank|thanks|shukriya|shukria|jazak|شکریہ/i);
+i.bye = has(/\b(bye|allah hafiz|khuda hafiz|ok bye)\b|اللہ حافظ|خدا حافظ/i);
+i.refuse = has(/^(no|nope|nah|not now|later|skip|nahi|nahin|nai|ni|nhi|na)(\s|$|[.!،۔])|pehle baat|pehlay baat|baat to karo|baat toh karo|first tell|tell me first|why.*(number|phone)|number kyun|number kyon|abhi nahi|baad mein|not comfortable|no need|نہیں|پہلے بات|بعد میں|ابھی نہیں/i);
+i.question = /\?|؟/.test(t) || has(/^(what|how|why|which|can|do|does|is|kya|kia|kaise|kese|kyun|کیا|کیسے|کیوں)\b/i);
+return i;
+}
 T() { return {
-en: { pitch: { "Brand and admissions": "We can run your admissions end to end: content, a campaign built for your season, Meta and Google ads, and fast follow-up of every enquiry, measured by admissions, not likes.", "Digital campus": "We can build a fast website that turns visits into enquiries, and set up and run an LMS your teachers will actually use, with training included.", "Teaching talent": "We can put qualified teachers in your classrooms live on screen, on your timetable, and arrange cover when someone is away.", "More than one": "We can bring it all under one team: admissions marketing, your website and LMS, and teachers, so one partner answers for the result." },
-price: "Pricing depends on scope: a monthly retainer, a fixed package or a custom quote. If you share a rough budget, our consultant will shape the proposal around it.",
-ask: { solution: "Tell me a little about your institute. What would you most like to improve: admissions, your website or LMS, or teachers?", name: "May I have your name, so our consultant knows who to speak with?", phone: "What is the best WhatsApp number to reach you on?", city: "Which city is your institute in?", budget: "Do you have a rough monthly budget in mind? It is fine to skip this." },
-done: "Thank you, {name}. I have passed everything to our team, and a consultant will contact you on WhatsApp shortly. Anything else I can help with?",
-gen: "Happy to help." },
-ru: { pitch: { "Brand and admissions": "Hum aapke admissions ka poora kaam sambhal sakte hain: content, season ke liye campaign, Meta aur Google ads, aur har enquiry ka fori follow-up. Natija admissions mein napte hain, likes mein nahi.", "Digital campus": "Hum aapke liye tez website bana sakte hain jo visitors ko enquiries mein badle, aur ek LMS set up aur manage kar sakte hain jo aapke teachers waqai istemal karein, training ke saath.", "Teaching talent": "Hum qualified teachers aapki classes mein live screen par, aapke timetable ke mutabiq de sakte hain, aur chutti par cover ka intezam bhi karte hain.", "More than one": "Hum sab kuch ek team ke under la sakte hain: admissions marketing, website aur LMS, aur teachers, taake result ka zimmedar ek hi partner ho." },
-price: "Qeemat kaam par depend karti hai: monthly retainer, fixed package ya custom quote. Agar aap andaza budget bata dein to hamara consultant usi hisaab se proposal banayega.",
-ask: { solution: "Apne institute ke baare mein thoda batayein. Aap sab se zyada kya behtar karna chahte hain: admissions, website ya LMS, ya teachers?", name: "Aapka naam kya hai, taake hamara consultant aap se baat kar sake?", phone: "Aap ka WhatsApp number kya hai?", city: "Aapka institute kis shehar mein hai?", budget: "Kya aapke zehen mein koi andaza monthly budget hai? Na batana chahein to koi baat nahi." },
-done: "Shukriya, {name}. Maine aapki tafseelat team ko de di hain, hamara consultant jald WhatsApp par aap se rabta karega. Aur kuch poochna chahein?",
-gen: "Zaroor, main madad karti hoon." },
-ur: { pitch: { "Brand and admissions": "ہم آپ کے داخلوں کا پورا کام سنبھال سکتے ہیں: کنٹینٹ، سیزن کے لیے کیمپین، میٹا اور گوگل اشتہارات، اور ہر انکوائری کا فوری فالو اپ۔", "Digital campus": "ہم آپ کے لیے تیز ویب سائٹ بنا سکتے ہیں جو وزیٹرز کو انکوائری میں بدلے، اور ایسا LMS سیٹ اپ اور منیج کر سکتے ہیں جو آپ کے اساتذہ واقعی استعمال کریں، ٹریننگ کے ساتھ۔", "Teaching talent": "ہم اہل اساتذہ آپ کی کلاسوں میں لائیو اسکرین پر، آپ کے ٹائم ٹیبل کے مطابق فراہم کر سکتے ہیں، اور چھٹی پر متبادل کا انتظام بھی کرتے ہیں۔", "More than one": "ہم سب کچھ ایک ٹیم کے تحت لا سکتے ہیں: داخلوں کی مارکیٹنگ، ویب سائٹ اور LMS، اور اساتذہ، تاکہ نتیجے کا ذمہ دار ایک ہی پارٹنر ہو۔" },
-price: "قیمت کام پر منحصر ہے: ماہانہ ریٹینر، فکسڈ پیکج یا کسٹم کوٹ۔ اگر آپ اندازاً بجٹ بتا دیں تو ہمارا کنسلٹنٹ اسی حساب سے پروپوزل بنائے گا۔",
-ask: { solution: "اپنے ادارے کے بارے میں تھوڑا بتائیں۔ آپ سب سے زیادہ کیا بہتر کرنا چاہتے ہیں: داخلے، ویب سائٹ یا LMS، یا اساتذہ؟", name: "آپ کا نام کیا ہے، تاکہ ہمارا کنسلٹنٹ آپ سے بات کر سکے؟", phone: "آپ کا واٹس ایپ نمبر کیا ہے؟", city: "آپ کا ادارہ کس شہر میں ہے؟", budget: "کیا آپ کے ذہن میں کوئی اندازاً ماہانہ بجٹ ہے؟ نہ بتانا چاہیں تو کوئی بات نہیں۔" },
-done: "شکریہ، {name}۔ میں نے آپ کی تفصیلات ٹیم کو دے دی ہیں، ہمارا کنسلٹنٹ جلد واٹس ایپ پر آپ سے رابطہ کرے گا۔ کچھ اور پوچھنا چاہیں؟",
-gen: "ضرور، میں مدد کرتی ہوں۔" } }; }
+en: {
+hello: "Hi! Good to have you here.",
+intro: "ERC (E-Resource Center) has worked only with education businesses since 2016: schools, colleges, coaching centres and early learning centres in Pakistan and the Gulf. We also built and run Valeem, our own online tuition platform.",
+services: "We help institutes in three ways: (1) Brand and admissions: social media, campaigns, videos, Meta and Google ads, and follow-up of enquiries. (2) Digital campus: a fast website and an LMS like Moodle or LearnDash, set up and run for you. (3) Teaching talent: qualified teachers who teach your classes live on screen.",
+pitch: { "Brand and admissions": "For admissions, we handle it end to end: content, a campaign planned around your season, Meta and Google ads, and quick follow-up on every enquiry. We judge it by admissions, not likes.", "Digital campus": "For that, we build a fast website that turns visits into enquiries, and set up and run an LMS your teachers will actually use, with training included.", "Teaching talent": "We can put qualified teachers in your classrooms live on screen, on your timetable, and arrange cover when someone is away. Young Leaders Hub in Dubai runs this way.", "More than one": "We can cover all of it under one team: admissions marketing, your website and LMS, and teachers, so one partner answers for the result." },
+price: "There is no fixed price list. It depends on scope, and we work on a monthly retainer, a fixed package or a custom quote. A rough budget helps our consultant suggest the right fit.",
+proof: "We have worked with IBA CEDIR, the Meritorious network, Burooj Institute, Young Leaders Hub in Dubai, The City School PAF Chapter and Reads School, among others: 60K+ course enrollments, 50M+ views and 100K+ posts designed for clients.",
+process: "It is simple: a short call to understand your institute, then a proposal with scope and cost, and once you agree, a dedicated team starts and reports results to you regularly.",
+where: "We are based in Karachi and work with institutes across Pakistan and in the Gulf, mostly online, with on-site visits when needed.",
+hours: "Our team works Monday to Friday, 9 am to 5 pm, Pakistan time, but you can leave a message here any time.",
+nice: "Nice to meet you, {name}.",
+short: "In short: admissions marketing, websites and LMS, and live teachers. Which one should I explain in more detail?",
+noted: "Noted.",
+human: "Of course. A consultant can call or WhatsApp you.",
+talkFirst: "Sure, no rush, let's talk first. Ask me anything about how we work.",
+thanks: "You're welcome!",
+bye: "Thanks for stopping by. You can reach us any time on WhatsApp or at contact@erc.com.pk.",
+qualify: ["What kind of institute do you run, and roughly how many students?", "What is the biggest challenge at your institute right now?", "Is this for one campus or several?"],
+ask: { solution: ["What would you most like to improve: admissions, your website or LMS, or teachers?", "Which of these matters most to you right now: admissions, website/LMS, or teachers?"], name: ["By the way, what's your name?", "May I know your name?"], phone: ["If you'd like, share your WhatsApp number and a consultant will send you ideas for your institute. No pressure.", "Whenever you're ready, a WhatsApp number helps our consultant follow up with a proper plan."], city: ["Which city is your institute in?"], budget: ["Do you have a rough monthly budget in mind? Fine to skip."] },
+nocontact: "No problem. Whenever you want, you can tap WhatsApp at the top of this chat or email contact@erc.com.pk.",
+done: "Thank you, {name}. I've passed everything to our team, and a consultant will get in touch with you soon. Anything else you'd like to know?",
+after: "Our consultant will go through this with you on WhatsApp as well.",
+gen: ["Got it.", "I see.", "Okay."] },
+ru: {
+hello: "Assalam o alaikum! Khush aamdeed.",
+intro: "ERC (E-Resource Center) 2016 se sirf education businesses ke saath kaam kar raha hai: schools, colleges, coaching centres aur early learning centres, Pakistan aur Gulf mein. Valeem, hamara apna online tuition platform, bhi humne banaya aur chalate hain.",
+services: "Hum institutes ki teen tarah madad karte hain: (1) Brand aur admissions: social media, campaigns, videos, Meta aur Google ads, aur enquiries ka follow-up. (2) Digital campus: tez website aur LMS (Moodle ya LearnDash), set up bhi aur manage bhi. (3) Teaching talent: qualified teachers jo aapki classes live screen par parhate hain.",
+pitch: { "Brand and admissions": "Admissions ke liye hum poora kaam sambhalte hain: content, aapke season ke hisaab se campaign, Meta aur Google ads, aur har enquiry ka fori follow-up. Natija admissions se napte hain, likes se nahi.", "Digital campus": "Iske liye hum tez website banate hain jo visitors ko enquiries mein badle, aur LMS set up aur manage karte hain jo teachers waqai use karein, training ke saath.", "Teaching talent": "Hum qualified teachers aapki classes mein live screen par, aapke timetable ke mutabiq dete hain, aur chutti par cover ka intezam bhi. Dubai ka Young Leaders Hub isi tarah chal raha hai.", "More than one": "Hum sab ek team ke under kar sakte hain: admissions marketing, website aur LMS, aur teachers, taake result ka zimmedar ek hi partner ho." },
+price: "Koi fixed price list nahi hai. Kaam ke hisaab se monthly retainer, fixed package ya custom quote hota hai. Andaza budget bata dein to consultant sahi option suggest kar dega.",
+proof: "Hum IBA CEDIR, Meritorious network, Burooj Institute, Dubai ke Young Leaders Hub, The City School PAF Chapter aur Reads School ke saath kaam kar chuke hain: 60K+ course enrollments, 50M+ views aur clients ke liye 100K+ posts.",
+process: "Tareeqa simple hai: pehle ek chhoti si call jis mein aapke institute ko samjhte hain, phir scope aur cost ke saath proposal, aur aap ke agree karne par dedicated team kaam shuru karti hai aur results report karti hai.",
+where: "Hum Karachi mein hain aur poore Pakistan aur Gulf ke institutes ke saath kaam karte hain, zyada tar online, zaroorat ho to visit bhi.",
+hours: "Team Monday se Friday, subah 9 se shaam 5 baje tak kaam karti hai, lekin aap yahan kabhi bhi message chhor sakte hain.",
+nice: "Aap se mil kar khushi hui, {name}.",
+short: "Mukhtasar: admissions marketing, website aur LMS, aur live teachers. In mein se kis ki tafseel bataun?",
+noted: "Note kar liya.",
+human: "Bilkul. Hamara consultant aapko call ya WhatsApp kar sakta hai.",
+talkFirst: "Ji bilkul, koi jaldi nahi, pehle baat karte hain. Hamare kaam ke baare mein jo poochna ho poochein.",
+thanks: "Koi baat nahi!",
+bye: "Aane ka shukriya. Aap kabhi bhi WhatsApp ya contact@erc.com.pk par rabta kar sakte hain.",
+qualify: ["Aapka institute kis tarah ka hai, aur takreeban kitne students hain?", "Is waqt aapke institute ka sab se bara challenge kya hai?", "Ye ek campus ke liye hai ya zyada ke liye?"],
+ask: { solution: ["Aap sab se zyada kya behtar karna chahte hain: admissions, website ya LMS, ya teachers?", "In mein se abhi aapke liye sab se ahem kya hai: admissions, website/LMS, ya teachers?"], name: ["Waise, aapka naam kya hai?", "Aapka naam jaan sakti hoon?"], phone: ["Agar aap chahein to apna WhatsApp number de dein, consultant aapke institute ke liye ideas bhej dega. Koi zabardasti nahi.", "Jab aap ready hon, WhatsApp number se consultant theek plan ke saath follow-up kar sakega."], city: ["Aapka institute kis shehar mein hai?"], budget: ["Koi andaza monthly budget hai? Na batana chahein to koi baat nahi."] },
+nocontact: "Koi masla nahi. Jab chahein, is chat ke upar WhatsApp button daba dein ya contact@erc.com.pk par email kar dein.",
+done: "Shukriya, {name}. Maine sab tafseel team ko de di hai, consultant jald aap se rabta karega. Aur kuch jaanna chahenge?",
+after: "Consultant WhatsApp par bhi ye sab detail mein bata dega.",
+gen: ["Theek hai.", "Samajh gayi.", "Acha."] },
+ur: {
+hello: "السلام علیکم! خوش آمدید۔",
+intro: "ERC (ای ریسورس سینٹر) 2016 سے صرف تعلیمی اداروں کے ساتھ کام کر رہا ہے: اسکول، کالج، کوچنگ سینٹر اور ارلی لرننگ سینٹر، پاکستان اور خلیج میں۔ ویلیم، ہمارا اپنا آن لائن ٹیوشن پلیٹ فارم، بھی ہم نے بنایا ہے۔",
+services: "ہم اداروں کی تین طرح مدد کرتے ہیں: (1) برانڈ اور داخلے: سوشل میڈیا، کیمپین، ویڈیوز، میٹا اور گوگل اشتہارات، اور انکوائری کا فالو اپ۔ (2) ڈیجیٹل کیمپس: تیز ویب سائٹ اور LMS، سیٹ اپ بھی اور انتظام بھی۔ (3) اساتذہ: اہل اساتذہ جو آپ کی کلاسیں لائیو اسکرین پر پڑھاتے ہیں۔",
+pitch: { "Brand and admissions": "داخلوں کے لیے ہم پورا کام سنبھالتے ہیں: کنٹینٹ، سیزن کے مطابق کیمپین، میٹا اور گوگل اشتہارات، اور ہر انکوائری کا فوری فالو اپ۔", "Digital campus": "اس کے لیے ہم تیز ویب سائٹ بناتے ہیں جو وزیٹرز کو انکوائری میں بدلے، اور ایسا LMS سیٹ اپ اور منیج کرتے ہیں جو اساتذہ واقعی استعمال کریں، ٹریننگ کے ساتھ۔", "Teaching talent": "ہم اہل اساتذہ آپ کی کلاسوں میں لائیو اسکرین پر، آپ کے ٹائم ٹیبل کے مطابق دیتے ہیں، اور چھٹی پر متبادل کا انتظام بھی۔", "More than one": "ہم سب کچھ ایک ٹیم کے تحت کر سکتے ہیں: داخلوں کی مارکیٹنگ، ویب سائٹ اور LMS، اور اساتذہ۔" },
+price: "کوئی مقررہ قیمت نہیں۔ کام کے حساب سے ماہانہ ریٹینر، فکسڈ پیکج یا کسٹم کوٹ ہوتا ہے۔ اندازاً بجٹ بتا دیں تو کنسلٹنٹ مناسب آپشن بتا دے گا۔",
+proof: "ہم IBA CEDIR، میرٹوریس نیٹ ورک، بروج انسٹیٹیوٹ، دبئی کے ینگ لیڈرز ہب، دی سٹی اسکول اور ریڈز اسکول کے ساتھ کام کر چکے ہیں: 60 ہزار سے زیادہ کورس انرولمنٹس اور 5 کروڑ سے زیادہ ویوز۔",
+process: "طریقہ آسان ہے: پہلے ایک مختصر کال، پھر اسکوپ اور قیمت کے ساتھ پروپوزل، اور آپ کی منظوری پر ٹیم کام شروع کرتی ہے اور نتائج رپورٹ کرتی ہے۔",
+where: "ہم کراچی میں ہیں اور پورے پاکستان اور خلیج کے اداروں کے ساتھ کام کرتے ہیں۔",
+hours: "ٹیم پیر سے جمعہ، صبح 9 سے شام 5 بجے تک کام کرتی ہے، لیکن آپ یہاں کبھی بھی پیغام چھوڑ سکتے ہیں۔",
+nice: "آپ سے مل کر خوشی ہوئی، {name}۔",
+short: "مختصراً: داخلوں کی مارکیٹنگ، ویب سائٹ اور LMS، اور لائیو اساتذہ۔ ان میں سے کس کی تفصیل بتاؤں؟",
+noted: "نوٹ کر لیا۔",
+human: "ضرور۔ ہمارا کنسلٹنٹ آپ کو کال یا واٹس ایپ کر سکتا ہے۔",
+talkFirst: "جی بالکل، کوئی جلدی نہیں، پہلے بات کرتے ہیں۔ جو پوچھنا ہو پوچھیں۔",
+thanks: "کوئی بات نہیں!",
+bye: "آنے کا شکریہ۔ آپ کبھی بھی واٹس ایپ یا contact@erc.com.pk پر رابطہ کر سکتے ہیں۔",
+qualify: ["آپ کا ادارہ کس قسم کا ہے، اور تقریباً کتنے طلبہ ہیں؟", "اس وقت آپ کے ادارے کا سب سے بڑا چیلنج کیا ہے؟", "یہ ایک کیمپس کے لیے ہے یا زیادہ کے لیے؟"],
+ask: { solution: ["آپ سب سے زیادہ کیا بہتر کرنا چاہتے ہیں: داخلے، ویب سائٹ یا LMS، یا اساتذہ؟", "ان میں سے ابھی آپ کے لیے سب سے اہم کیا ہے؟"], name: ["ویسے، آپ کا نام کیا ہے؟", "آپ کا نام جان سکتی ہوں؟"], phone: ["اگر آپ چاہیں تو اپنا واٹس ایپ نمبر دے دیں، کنسلٹنٹ آپ کے ادارے کے لیے تجاویز بھیج دے گا۔ کوئی زبردستی نہیں۔", "جب آپ تیار ہوں، واٹس ایپ نمبر سے کنسلٹنٹ بہتر فالو اپ کر سکے گا۔"], city: ["آپ کا ادارہ کس شہر میں ہے؟"], budget: ["کوئی اندازاً ماہانہ بجٹ ہے؟ نہ بتانا چاہیں تو کوئی بات نہیں۔"] },
+nocontact: "کوئی مسئلہ نہیں۔ جب چاہیں، اس چیٹ کے اوپر واٹس ایپ بٹن دبائیں یا contact@erc.com.pk پر ای میل کریں۔",
+done: "شکریہ، {name}۔ میں نے تفصیلات ٹیم کو دے دی ہیں، کنسلٹنٹ جلد آپ سے رابطہ کرے گا۔ کچھ اور جاننا چاہیں گے؟",
+after: "کنسلٹنٹ واٹس ایپ پر بھی یہ سب تفصیل سے بتا دے گا۔",
+gen: ["ٹھیک ہے۔", "سمجھ گئی۔", "اچھا۔"] } }; }
 rule(text, lead0) {
-const st = this.st, d0 = this.lang(text), lg = (d0 === "en" && st.lang && !/\b(the|we|i|need|want|my|our|is|are|have|please|how|what|can|do|you|looking|help)\b/i.test(text)) ? st.lang : d0, T = this.T()[lg], out = [], lead = Object.assign({}, lead0), asked = Object.assign({}, st.asked || {}), extra = {};
-const skip = /^(no|nope|skip|later|not now|nahi|nai|nahin|abhi nahi|pata nahi|نہیں|نہی|بعد میں|ابھی نہیں)(\s|$|[.!،۔])/i.test(text);
-const last = st.lastAsk;
-if (last === "name" && !lead.name && !skip) { const nm = text.replace(/^(my name is|i am|i'm|this is|mera naam|mera nam|میرا نام)\s*/i, "").replace(/\s*(hai|hy|ہے)\.?$/i, "").trim(); if (nm && nm.length < 40 && !/\d/.test(nm)) lead.name = nm; }
-if (last === "city" && !lead.city && !skip && text.length < 40) lead.city = text.replace(/\s*(mein|main|میں|hai|ہے)\.?$/i, "").trim();
-if (last === "budget" && !lead.budget && !skip && text.length < 60) lead.budget = text;
-if (last === "solution" && !lead.solution && text.length > 3) lead.need = text.slice(0, 160);
-if (last) asked[last] = true;
-if (/price|cost|fee|budget|charge|rate|package|quote|kitna|kitne|kitni|qeemat|qimat|paise|kharcha|کتن|قیمت|فیس|بجٹ|خرچ/i.test(text) && !extra.pricedOnce) { out.push(T.price); extra.pricedOnce = true; }
-if (lead.solution && !st.pitched) { out.push(T.pitch[lead.solution]); extra.pitched = true; }
+const st = this.st, d0 = this.lang(text);
+const lg = (d0 === "en" && st.lang && !/\b(the|we|i|need|want|my|our|is|are|have|please|how|what|can|do|you|looking|help)\b/i.test(text)) ? st.lang : d0;
+const T = this.T()[lg], it = this.intents(text), n = st.count || 1;
+const out = [], lead = Object.assign({}, lead0), extra = {};
+const askedN = Object.assign({}, st.askedN || {}), last = st.lastAsk, said = Object.assign({}, st.said || {});
+const pick = (a, k) => Array.isArray(a) ? a[(k || 0) % a.length] : a;
+// take answers to the last question
+const plain = !it.question && !it.services && !it.about && !it.price && !it.proof && !it.process && !it.refuse;
+if (last === "name" && !lead.name && plain) { const nm = text.replace(/^(my name is|i am|i'm|this is|it's|mera naam|mera nam|naam|میرا نام)\s*/i, "").replace(/\s*(hai|hy|ہے)\.?$/i, "").trim(); if (nm && nm.split(/\s+/).length <= 4 && nm.length < 40 && !/\d/.test(nm)) lead.name = nm; }
+if (last === "city" && !lead.city && plain && text.length < 40) lead.city = text.replace(/\s*(mein|main|me|میں|hai|ہے)\.?$/i, "").trim();
+if (last === "budget" && !lead.budget && plain && text.length < 60) lead.budget = text;
+if (!lead.name && last === "qualify" && plain && /^[A-Z][a-z]{2,15}( [A-Z][a-z]{2,15})?$/.test(text.trim()) && !lead0.city) lead.name = text.trim();
+if ((last === "solution" || last === "qualify") && plain && text.length > 3 && !/\d{5}|@/.test(text) && lead.name === lead0.name) lead.need = ((lead.need && last === "qualify") ? lead.need + " | " : "") + text.slice(0, 160);
+const gotName = !lead0.name && lead.name, gotOther = (last === "city" && lead.city && !lead0.city) || (last === "budget" && lead.budget && !lead0.budget);
+// refusal: back off for a few turns
+let cool = st.coolUntil || 0;
+if (it.refuse && (last === "phone" || last === "name" || last === "budget" || last === "city")) {
+  cool = n + 3; extra.refusals = (st.refusals || 0) + 1;
+  if (last === "budget" || last === "city") askedN[last] = 9;
+  out.push(extra.refusals > 1 && last === "phone" ? T.nocontact : T.talkFirst);
+} else if (it.refuse && (st.refusals || 0) > 0) { extra.refusals = st.refusals + 1; out.push(said.proof ? T.process : T.proof); said[said.proof ? "process" : "proof"] = 1; cool = n + 3; }
+else if (it.refuse) { extra.refusals = 1; out.push(T.talkFirst); cool = n + 3; }
+// answer what they asked
+let answered = false;
+if (it.greet && n <= 2 && !out.length) out.push(T.hello);
+if (gotName) out.push(T.nice.replace("{name}", lead.name.split(" ")[0]));
+if (gotOther) out.push(T.noted);
+if (it.about) { out.push(T.intro); answered = true; }
+if (it.services) { out.push(said.services ? T.short : T.services); said.services = 1; answered = true; }
+if (it.process) { out.push(T.process); answered = true; }
+if (it.proof && !said.proof) { out.push(T.proof); said.proof = 1; answered = true; }
+if (it.price) { out.push(T.price); answered = true; }
+if (it.where) { out.push(T.where); answered = true; }
+if (it.hours) { out.push(T.hours); answered = true; }
+if (it.human) { out.push(T.human); answered = true; cool = 0; }
+if (lead.solution && !st.pitched) { out.push(T.pitch[lead.solution]); extra.pitched = true; answered = true; }
+if (it.thanks && !answered) out.push(T.thanks);
+if (it.bye) { out.push(T.bye); extra.lastAsk = null; extra.askedN = askedN; extra.coolUntil = cool; extra.lang = lg; return { reply: out.join(" "), lead: lead, done: !!(lead.name && (lead.phone || lead.email)), extra: extra }; }
+// decide the next question, gently
+const cooling = n < cool, contact = lead.phone || lead.email;
 let ask = null;
-if (!lead.solution && !asked.solution) ask = "solution";
-else if (!lead.name) ask = "name";
-else if (!lead.phone && !lead.email) ask = "phone";
-else if (!lead.city && !asked.city) ask = "city";
-else if (!lead.budget && !asked.budget) ask = "budget";
+if (it.human && !contact) ask = "phone";
+else if (!lead.solution && (askedN.solution || 0) < 2 && !(cooling && answered)) ask = "solution";
+else if (cooling) ask = (askedN.qualify || 0) < 3 ? "qualify" : null;
+else if (!lead.name && (askedN.name || 0) < 2 && n >= 2) ask = "name";
+else if (!contact && (askedN.phone || 0) < 3 && n >= 2) ask = "phone";
+else if (contact && !lead.city && (askedN.city || 0) < 1) ask = "city";
+else if (contact && !lead.budget && (askedN.budget || 0) < 1) ask = "budget";
 let done = false;
-if (ask) out.push(T.ask[ask]);
-else if (lead.name && (lead.phone || lead.email)) { done = true; if (!st.done) out.push(T.done.replace("{name}", lead.name.split(" ")[0])); else out.push(T.gen + " " + (lg === "en" ? "Our consultant will cover the details with you on WhatsApp." : lg === "ru" ? "Baqi tafseel hamara consultant WhatsApp par bata dega." : "باقی تفصیل ہمارا کنسلٹنٹ واٹس ایپ پر بتا دے گا۔")); }
-if (!out.length) out.push(T.gen);
-extra.lastAsk = ask; extra.asked = asked; extra.lang = lg;
+if (lead.name && contact) {
+  done = true;
+  if (!st.done) { out.push(T.done.replace("{name}", lead.name.split(" ")[0])); ask = null; }
+  else if (ask === "city" || ask === "budget") { /* keep collecting optional details */ }
+  else if (!answered && !gotOther) out.push(T.after);
+}
+if (ask && !(done && !st.done)) {
+  const q = ask === "qualify" ? pick(T.qualify, askedN.qualify) : pick(T.ask[ask], askedN[ask]);
+  out.push(q); askedN[ask] = (askedN[ask] || 0) + 1;
+}
+if (!out.length) out.push(pick(T.gen, n) + " " + pick(T.qualify, n));
+extra.lastAsk = ask; extra.askedN = askedN; extra.coolUntil = cool; extra.lang = lg; extra.said = said;
 return { reply: out.join(" "), lead: lead, done: done, extra: extra };
 }
 
