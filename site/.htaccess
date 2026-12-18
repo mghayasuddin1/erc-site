@@ -1,0 +1,42 @@
+# ERC static site (2026-12-18)
+Options -Indexes
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# one address: www.erc.com.pk
+RewriteCond %{HTTP_HOST} ^erc\.com\.pk$ [NC]
+RewriteRule ^(.*)$ https://www.erc.com.pk/$1 [L,R=301]
+# old WordPress addresses
+RewriteRule ^blog/?$ /insights/ [L,R=301]
+RewriteRule ^valeem-online-powered-by-erc/?$ /our-work/valeem/ [L,R=301]
+RewriteRule ^how-digital-solutions-are-reshaping-education-worldwide/?$ /insights/ [L,R=301]
+RewriteRule ^category/.*$ /insights/ [L,R=301]
+RewriteRule ^(shop|cart|checkout|my-account|order)(/.*)?$ / [L,R=301]
+RewriteRule ^product(-category)?/.*$ / [L,R=301]
+RewriteRule ^author/.*$ /about/ [L,R=301]
+RewriteRule ^about-us/?$ /about/ [L,R=301]
+RewriteRule ^contact-us/?$ /contact/ [L,R=301]
+RewriteRule ^our-work/iba-karachi-ced/?$ /our-work/iba-cedir/ [L,R=301]
+RewriteRule ^(wp-sitemap|sitemap_index|page-sitemap|post-sitemap|post-sitemap1|page-sitemap1)\.xml$ /sitemap.xml [L,R=301]
+RewriteRule ^feed/?$ /insights/ [L,R=301]
+</IfModule>
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType text/css "access plus 30 days"
+ExpiresByType application/javascript "access plus 30 days"
+ExpiresByType image/png "access plus 180 days"
+ExpiresByType image/jpeg "access plus 180 days"
+ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml text/plain application/xml
+</IfModule>
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>

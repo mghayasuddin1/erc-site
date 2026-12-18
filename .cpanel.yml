@@ -1,0 +1,9 @@
+---
+# cPanel deployment for erc.com.pk (addon domain).
+# Copies the site/ folder into erc.com.pk's own document root ONLY.
+# It never deletes files and never touches valeem.com (public_html) or any other folder.
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/wwwvalee/erc.com.pk
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/cp -R site/. $DEPLOYPATH/
