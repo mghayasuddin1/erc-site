@@ -152,13 +152,33 @@
 </section>
 <section style="background: var(--sf); padding: 88px clamp(20px, 4vw, 64px); display: flex; flex-direction: column; gap: 36px">
 <h2 class="rv" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: clamp(32px, 4.4vw, 64px); line-height: 1; letter-spacing: -1.5px">Leadership</h2>
-<div style="display: flex; flex-wrap: wrap; gap: 28px"><figure class="rv" style="margin: 0; flex: 1 1 280px; max-width: 420px; display: flex; flex-direction: column; gap: 14px">
-<img loading="lazy" decoding="async" src="/assets/img/ali-rehan-erc.jpg" width="800" height="1000" alt="Ali Rehan, Chief Executive Officer of ERC" style="width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 24px">
-<figcaption><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 28px">Ali Rehan</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ac2); margin-top: 4px">Chief Executive Officer</div></figcaption>
-</figure><figure class="rv" style="margin: 0; flex: 1 1 280px; max-width: 420px; display: flex; flex-direction: column; gap: 14px">
-<img loading="lazy" decoding="async" src="/assets/img/muhammad-ghayas-erc.jpg" width="800" height="1000" alt="Muhammad Ghayas, Chief Marketing Officer of ERC" style="width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 24px">
-<figcaption><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 28px">Muhammad Ghayas</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ac2); margin-top: 4px">Chief Marketing Officer</div></figcaption>
-</figure></div>
+<style>
+.lead-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.4vw,32px);width:100%}
+@media (max-width:700px){.lead-grid{grid-template-columns:1fr}}
+.lead-card{display:flex;flex-direction:column;gap:16px;color:inherit;text-decoration:none;border-radius:28px;padding:12px 12px 18px;border:1px solid var(--ln);background:var(--sf);transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s,border-color .45s}
+.lc-media{position:relative;display:block;overflow:hidden;border-radius:20px;aspect-ratio:4/4.4}
+.lc-media img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .6s;filter:saturate(.92)}
+.lc-shine{position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 38%,rgba(255,217,31,.0) 42%,rgba(255,255,255,.55) 48%,rgba(46,230,200,.35) 52%,transparent 58%);transform:translateX(-70%);pointer-events:none;mix-blend-mode:screen}
+.lc-media::after{content:"";position:absolute;inset:0;border-radius:20px;background:linear-gradient(180deg,transparent 55%,rgba(10,13,15,.35));opacity:0;transition:opacity .5s}
+.lc-meta{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 6px}
+.lc-name{display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:clamp(24px,2.4vw,32px);letter-spacing:-.5px}
+.lc-role{display:block;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ac2);margin-top:6px}
+.lc-in{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;font-size:13px;font-weight:600;padding:9px 14px;border-radius:999px;border:1px solid var(--ln);transition:background .35s,color .35s,border-color .35s}
+.lead-card:hover,.lead-card:focus-visible{transform:translateY(-6px);border-color:#FFD91F;box-shadow:0 24px 60px -24px rgba(255,217,31,.45)}
+.lead-card:hover .lc-media img,.lead-card:focus-visible .lc-media img{transform:scale(1.05);filter:saturate(1.08)}
+.lead-card:hover .lc-shine,.lead-card:focus-visible .lc-shine{animation:lcShine 1.1s cubic-bezier(.3,.6,.2,1) forwards}
+.lead-card:hover .lc-media::after{opacity:1}
+.lead-card:hover .lc-in,.lead-card:focus-visible .lc-in{background:#0A66C2;border-color:#0A66C2;color:#fff}
+@keyframes lcShine{from{transform:translateX(-70%)}to{transform:translateX(70%)}}
+@media (prefers-reduced-motion:reduce){.lead-card,.lc-media img{transition:none}.lead-card:hover .lc-shine{animation:none}}
+</style>
+<div class="lead-grid"><a class="lead-card rv" href="https://www.linkedin.com/in/ali-rehan612/" target="_blank" rel="noopener" aria-label="Ali Rehan, Chief Executive Officer, on LinkedIn">
+<span class="lc-media"><img loading="lazy" decoding="async" src="/assets/img/ali-rehan-erc.jpg" width="800" height="1000" alt="Ali Rehan, Chief Executive Officer of ERC"><span class="lc-shine" aria-hidden="true"></span></span>
+<span class="lc-meta"><span><span class="lc-name">Ali Rehan</span><span class="lc-role">Chief Executive Officer</span></span><span class="lc-in" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z"/></svg>LinkedIn</span></span>
+</a><a class="lead-card rv" href="https://www.linkedin.com/in/mghayas/" target="_blank" rel="noopener" aria-label="Muhammad Ghayas, Chief Marketing Officer, on LinkedIn">
+<span class="lc-media"><img loading="lazy" decoding="async" src="/assets/img/muhammad-ghayas-erc.jpg" width="800" height="1000" alt="Muhammad Ghayas, Chief Marketing Officer of ERC"><span class="lc-shine" aria-hidden="true"></span></span>
+<span class="lc-meta"><span><span class="lc-name">Muhammad Ghayas</span><span class="lc-role">Chief Marketing Officer</span></span><span class="lc-in" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z"/></svg>LinkedIn</span></span>
+</a></div>
 </section>
 <section style="padding: 90px clamp(20px, 4vw, 64px) 0px; display: flex; flex-direction: column; gap: 18px">
 <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--mu)">Trusted by institutes in Pakistan and the Gulf</div>
