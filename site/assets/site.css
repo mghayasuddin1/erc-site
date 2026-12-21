@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hublist{display:none}
 @media (max-width:760px){.hub{display:none}.hublist{display:block}.trk{display:none}}
 /*css2*/
-.logos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.logos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .ltile{background:#FFFFFF;border-radius:14px;height:112px;display:flex;align-items:center;justify-content:center;padding:18px 22px;box-sizing:border-box;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .ltile:hover{transform:translateY(-4px)}
 .ltile img{display:block;max-width:100%;max-height:62px;width:auto;height:auto;object-fit:contain}
