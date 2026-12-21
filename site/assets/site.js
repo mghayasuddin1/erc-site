@@ -112,8 +112,26 @@ if (layers.length) {
 }
 
 /* ---------------- lead sending */
+/* traffic source: first landing in this visit (utm, ad click id or referrer) */
+var trafficSource = (function () {
+  try {
+    var k = "erc-src", v = sessionStorage.getItem(k);
+    if (v) return v;
+    var q = new URLSearchParams(location.search), parts = [];
+    ["utm_source", "utm_medium", "utm_campaign"].forEach(function (n) { if (q.get(n)) parts.push(q.get(n)); });
+    if (!parts.length && q.get("gclid")) parts.push("google ads");
+    if (!parts.length && q.get("fbclid")) parts.push("facebook / instagram");
+    if (!parts.length) {
+      var r = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : "";
+      parts.push(!r ? "direct" : (r.indexOf("erc.com.pk") >= 0 ? "direct" : r));
+    }
+    v = parts.join(" / ").slice(0, 80) + " → " + location.pathname;
+    sessionStorage.setItem(k, v);
+    return v;
+  } catch (e) { return ""; }
+})();
 function sendLead(data) {
-  data.page = location.pathname; data.ts = new Date().toISOString();
+  data.page = location.pathname; data.ts = new Date().toISOString(); data.traffic = trafficSource;
   return fetch("/api/lead.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data), keepalive: true })
     .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); })
     .catch(function () { return { ok: false }; });
